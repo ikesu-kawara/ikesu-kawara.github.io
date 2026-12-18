@@ -1,70 +1,50 @@
-﻿<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>いけすの瓦</title>
-  <meta name="description" content="いけすの瓦のポートフォリオ。VRChatでの演劇とひとり芝居『とある樹の内側で』。">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body id="top">
-  <header>
-    <a class="brand" href="#top">Ikesu Kawara</a>
-    <nav aria-label="メニュー"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
-  </header>
-  <main>
-    <section id="about" aria-labelledby="name">
-      <div>
-        <h1 id="name">いけすの瓦</h1>
-        <p>VRChatで芝居をしています。</p>
-        <p class="note">稽古場「瓦座」をつくり、演じるところから<br class="wide">映像に残すところまで、自分で手がけています。</p>
-      </div>
-      <img class="portrait" src="images/mask.jpg" width="1024" height="1024" alt="ゴーグルを着けた人物と仮面の素描">
-    </section>
-    <section id="work" aria-label="作品">
-      <h2 class="label">Work</h2>
-      <article>
-      <a id="picture" href="images/room.png" aria-label="とある樹の内側での舞台を拡大">
-        <img src="images/room.png" width="1600" height="900" alt="樹の中にランタンが灯る小さな部屋">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10V3h7m4 18h7v-7M14 3h7v7M10 21H3v-7"/></svg>
-      </a>
-      <div class="caption">
-        <p class="meta">ひとり芝居　／　制作中</p>
-        <h3>とある樹の内側で</h3>
-        <p class="note">ランタンが灯る、樹の中の小さな部屋。<br>この舞台で、ひとり芝居を撮っています。</p>
-        <a class="watch" href="https://drive.google.com/file/d/1GCrREC0bx4rq5lkq3zSqRXU1v_Oh_PXT/view" target="_blank" rel="noopener noreferrer" aria-label="舞台中継版を観る（2分39秒、Google ドライブで開きます）">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1.5v13L14 8z"/></svg>
-          舞台中継版を観る<span>2:39</span>
-        </a>
-      </div>
-      </article>
-    </section>
-  </main>
-  <footer id="contact" aria-label="連絡先">
-    <h2 class="label">Contact</h2>
-    <div class="links">
-    <a href="mailto:ikesu.kawara@gmail.com">ikesu.kawara@gmail.com</a>
-    <a href="https://x.com/Ikesu_KawaraX" target="_blank" rel="noopener noreferrer" aria-label="X @Ikesu_KawaraX">X</a>
-    <a href="https://www.youtube.com/@Ikesu-kawara" target="_blank" rel="noopener noreferrer" aria-label="YouTube @Ikesu-kawara">YouTube</a>
-    </div>
-  </footer>
-  <dialog aria-label="とある樹の内側で 舞台写真">
-    <form method="dialog"><button aria-label="閉じる" autofocus>×</button></form>
-    <img src="images/room.png" alt="とある樹の内側で 舞台全景">
-  </dialog>
-  <script>
-    const preview = document.querySelector('dialog');
-    const photo = document.querySelector('#picture');
-    if (preview.showModal) {
-      photo.setAttribute('aria-haspopup','dialog');
-      photo.addEventListener('click',event=>{
-        if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
-        event.preventDefault();
-        preview.showModal();
-      });
-      preview.addEventListener('click',event=>{if(event.target===preview)preview.close()});
-    }
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="ja" class="plain final-view" data-bar="3" data-name="en" data-accent="0" data-icon="night" data-zoom="135"><head>
+<meta charset="utf-8"><style>@view-transition{navigation:auto}</style><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>いけすの瓦 ｜ Ikesu Kawara</title>
+<meta name="description" content="いけすの瓦の出演作品、ブログ、ご連絡先。">
+<meta name="theme-color" content="#173fed"><link rel="icon" href="assets/icon-night-135.png">
+<link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="posts.js"></script><script defer src="main.js"></script></head><body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="go" viewBox="0 0 24 24"><path d="M3 12H21M13 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/></symbol>
+<symbol id="tri" viewBox="0 0 16 18"><path d="M1 1v16l14-8Z" fill="currentColor"/></symbol>
+
+<symbol id="mail" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="2.6" fill="none"><rect x="2.5" y="6" width="27" height="20" rx="2"/><path d="M3 8l13 10L29 8"/></g></symbol>
+<symbol id="xlogo" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 1.4h3.7l-8.1 9.3L24 22.6h-7.5l-5.9-7.7-6.8 7.7H.2L9 12.5 0 1.4h7.7l5.4 7.1zM17.6 20.5h2L6.6 3.4H4.5z"/></symbol>
+<symbol id="yt" viewBox="0 0 32 32"><path fill-rule="evenodd" fill="currentColor" d="M16 5.5C3 5.5 1 5 1 16s2 10.5 15 10.5S31 27 31 16 29 5.5 16 5.5zm-3 5.8 8 4.7-8 4.7z"/></symbol>
+</svg>
+<header class="mast"><a class="identity" href="#home">IKESU KAWARA</a><nav aria-label="メイン"><a href="#work">Work</a><a href="#blog">Blog</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section id="home" aria-label="いけすの瓦"><div id="main-art" class="poster right"><h1 class="type">IKESU<br><span class="word">KAWARA</span></h1><img src="assets/ultra-24.webp" alt="腰に手を添えた、いけすの瓦" class="actor p11" fetchpriority="high" draggable="false"><span class="action"><span class="actor-label">VIRTUAL ACTOR</span><a class="watch" href="https://drive.google.com/file/d/1GCrREC0bx4rq5lkq3zSqRXU1v_Oh_PXT/view" target="_blank" rel="noopener noreferrer" aria-label="とある樹の内側での演技を観る、2分39秒"><svg aria-hidden="true"><use href="#tri"/></svg>演技を観る<small>2:39</small></a></span></div></section>
+
+<section id="work" class="block">
+<h2>Work</h2>
+<article class="theatre">
+<a class="still movie" href="https://drive.google.com/file/d/1GCrREC0bx4rq5lkq3zSqRXU1v_Oh_PXT/view" aria-label="とある樹の内側で 舞台中継版を観る" target="_blank" rel="noopener noreferrer"><img src="assets/film-act.jpg" width="960" height="540" alt="舞台の一場面。樹の内側で手を差し出すいけすの瓦"></a>
+<div><div class="series">01　/　VR THEATRE</div>
+<h3>とある樹の内側で</h3>
+<p class="category">ひとり芝居　／　制作中</p>
+<p>ランタンが灯る、樹の中の小さな部屋。<br>この舞台で、ひとり芝居を撮っています。</p>
+<a class="watch movie" href="https://drive.google.com/file/d/1GCrREC0bx4rq5lkq3zSqRXU1v_Oh_PXT/view" target="_blank" rel="noopener noreferrer"><svg><use href="#tri"/></svg>舞台中継版を観る<small>2:39</small></a>
+</div>
+</article></section>
+<section id="blog" class="block">
+<div class="line"><h2>Blog</h2></div>
+<div id="feed"><p class="no-articles">記事はまだありません。</p></div>
+<div id="history-root"></div>
+</section>
+<section class="block c2" id="contact">
+<div class="line"><h2>Contact</h2></div>
+
+<div class="contact-body">
+<div class="bio"><img src="assets/icon-night-135.png" width="112" height="112" alt="いけすの瓦のプロフィール画像"><div><h3>いけすの瓦</h3>
+<p>VRChatで芝居をしています。<br>稽古場「瓦座」をつくり、演じるところから映像に残すところまで、自分で手がけています。</p></div></div>
+<div class="links"><a href="mailto:ikesu.kawara@gmail.com" aria-label="Email ikesu.kawara@gmail.com" ><svg aria-hidden="true"><use href="#mail"/></svg><span class="network"><b>Email</b><small>ikesu.kawara@gmail.com</small></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a href="https://x.com/Ikesu_Kawara" aria-label="X（旧Twitter） @Ikesu_Kawara" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#xlogo"/></svg><span class="network"><b>X<span class="xname-note">（旧Twitter）</span></b><small>@Ikesu_Kawara</small></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a href="https://www.youtube.com/@Ikesu-kawara" aria-label="YouTube @Ikesu-kawara" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#yt"/></svg><span class="network"><b>YouTube</b><small>@Ikesu-kawara</small></span><svg aria-hidden="true"><use href="#go"/></svg></a></div></div>
+</section></main>
+<footer class="tail"><small>© Ikesu Kawara</small></footer>
+
+</body></html>
