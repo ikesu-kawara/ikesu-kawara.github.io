@@ -30,6 +30,12 @@ article{margin-top:30px;gap:6%}
 .caption{flex:1}
 h3{font-weight:520;line-height:1.5;font-size:clamp(22px,2.15vw,33px);letter-spacing:-.02em;margin:10px 0 18px}
 .meta{font-size:12px;color:#70695c;letter-spacing:.07em}
+.watch{
+  display:inline-flex;align-items:center;gap:10px;margin-top:19px;min-height:44px;
+  padding:0 18px;background:#24221e;color:#faf9f6;border-radius:4px;font-size:14px;font-weight:500;
+}
+.watch span{font:13px Arial,sans-serif;color:#dedad2;padding-left:4px}
+.watch:hover{color:white;background:#67543e}
 .links{font:16px Arial,sans-serif;letter-spacing:-.02em}
 .links a:first-child{margin-right:24px}
 .links a:hover{text-decoration:underline;text-underline-offset:5px}
