@@ -65,7 +65,7 @@
   const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
   function render(){
     const list=Array.isArray(window.KAWARA_POSTS)&&window.KAWARA_POSTS.length?window.KAWARA_POSTS:[];
-    const posts=[...list].sort((a,b)=>b.date.localeCompare(a.date));
+    const posts=[...list].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
     const index=posts.findIndex(p=>p.id===params.get('id'));
     const post=posts[index],root=document.querySelector('.story article');
     root.removeAttribute('aria-busy');
@@ -74,7 +74,10 @@
       return;
     }
     document.title=post.title+' ｜ いけすの瓦';
-    const date=node('time',post.date.replaceAll('-','.'));date.dateTime=post.date;
+    const date=node('div','');date.className='story-dates';
+    for(const item of window.KawaraWriting.dates(post)){
+      const stamp=node('time',item.text);stamp.dateTime=item.iso;date.append(stamp);
+    }
     const title=node('h1',post.title);
     root.replaceChildren(date,title);
     if(post.image){
@@ -82,7 +85,7 @@
       identifyImage(img,post.id);root.append(img);
     }
     const body=node('div','');body.className='story-body';
-    for(const para of (post.body||'').trim().split(/\r?\n\s*\r?\n/).filter(Boolean))body.append(node('p',para));
+    window.KawaraWriting.render(body,post);
     if(body.childElementCount)root.append(body);
     const nav=document.querySelector('.story-neighbors');
     for(const [i,label] of [[index+1,'← 前の記事'],[index-1,'次の記事 →']]){
@@ -164,7 +167,7 @@
       },'card');
       b.setAttribute('aria-haspopup','dialog');
       const img=document.createElement('img');img.src=post.image;img.alt='';img.loading='lazy';img.draggable=false;
-      const copy=el('span','copy'),date=el('time','date',post.date.replaceAll('-','.'));date.dateTime=post.date;
+      const copy=el('span','copy'),date=el('time','date',post.date.replaceAll('-','.')+(post.time?' '+post.time:''));date.dateTime=post.time?post.date+'T'+post.time+':00+09:00':post.date;
       copy.append(date,el('strong','name',post.title));b.append(img,copy);if(b.tagName==='A')window.reading.bind(b,post,true);return b;
     }};
     function sync(){
@@ -262,7 +265,7 @@
   'use strict';
   function asset(path){return typeof media==='undefined'?path:media[path]}
   const pad = number => String(number).padStart(2, '0');
-  const dateText = post => post.date.replaceAll('-', '.');
+  const dateText = post => post.date.replaceAll('-', '.')+(post.time?' '+post.time:'');
   const make = (name, cls, text) => {
     const node = document.createElement(name);
     node.className = cls;
@@ -311,7 +314,7 @@
     entry.setAttribute('aria-label', post.title + '　' + dateText(post));
     const heading = make('strong', 'bf-title', post.title);
     const date = make('time', 'bf-date', dateText(post));
-    date.dateTime = post.date;
+    date.dateTime = post.time?post.date+'T'+post.time+':00+09:00':post.date;
     const pointer = make('span', 'bf-arrow');
     pointer.append(icon('right'));
     const copy = make('span', 'bf-copy');
@@ -332,7 +335,7 @@
     const feed = document.getElementById('feed');
     if (!feed) return;
     const n = [1,3,10].includes(+requested) ? +requested : 10;
-    const actual = Array.isArray(window.KAWARA_POSTS) ? window.KAWARA_POSTS.slice().sort((a, b) => b.date.localeCompare(a.date)) : [];
+    const actual = Array.isArray(window.KAWARA_POSTS) ? window.KAWARA_POSTS.slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))) : [];
     if(!actual.length)return;
     const sample = false;
     const posts = actual.map(p=>({...p,body:p.body||'',image:/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p.image) ? p.image : asset('assets/film-wide.jpg')}));
