@@ -95,12 +95,15 @@
       break;
     }
   });
+  const videoLine=/^!\[([^\]]*)\]\(video:([a-z0-9][a-z0-9_-]{0,79}\.mp4)\)$/;
+  // Layout photos used the first label for alt text only. Keep it when adding a caption.
+  const photoLine=/^!\[([^\]]*)\]\(photo:([a-f0-9-]{36})\)(?:\{(wide|portrait|single|pin-hand|pin-ring|pin)\}(?:\[([^\]]*)\])?)?$/;
   function render(root,post){
     root.replaceChildren();root.classList.add('kw-body');
     const headings=[],toc=[];
     const lines=(post.body||'').replace(/\r/g,'').trim().split('\n');
-    let p=null,list=null,code=null,embedCount=0;
-    function block(element){root.append(element);p=list=null}
+    let p=null,list=null,code=null,embedCount=0,lastWideLine=-2,lastWideFig=null;
+    function block(element){root.append(element);p=list=null;lastWideFig=null;lastWideLine=-2}
     function linkedCard(u,title,note){
       block(card(u,title));
       if(note)block(el('span',note,'kw-description'));
@@ -150,10 +153,92 @@
       if(heading){const h=el(heading[1].length<3?'h2':'h3',heading[2]);headings.push(h);h.id='kw-section-'+headings.length;block(h);continue}
       if(s==='[目次]'){const t=el('div',null,'kw-toc');block(t);toc.push(t);continue}
       if(s==='---'){block(el('hr'));continue}
-      const img=s.match(/^!\[([^\]]*)\]\(photo:([a-f0-9-]{36})\)$/);
+      const movie=videoLine.exec(s);
+      if(movie){
+        const fig=el('figure',null,'kw-video'),player=el('video');
+        player.controls=true;
+        player.playsInline=true;
+        player.preload='metadata';
+        player.setAttribute('aria-label',movie[1]||'動画');
+        player.src='./'+movie[2]+'#t=0.1';
+        const fallback=el('a',movie[1]||'動画を開く');
+        fallback.href='./'+movie[2];
+        player.append(fallback);
+        fig.append(player);
+        block(fig);
+        continue;
+      }
+      const img=photoLine.exec(s);
       if(img&&post.media?.[img[2]]?.startsWith('data:image/jpeg;base64,')){
+        const mode=img[3]||'';
         const fig=el('figure'),photo=el('img');photo.alt=img[1];photo.src=post.media[img[2]];
-        fig.append(photo);if(img[1])fig.append(el('figcaption',img[1]));block(fig);continue;
+        if(mode.startsWith('pin')){
+          fig.id='hairpin';
+          fig.className='kw-hairpin';
+          const frame=el('div',null,'kw-pin-view');
+          photo.alt='普段着のアバターの髪に留めた、青い縁取りの「いけすの瓦」のピン';
+          frame.append(photo);
+          const draw=style=>{
+            frame.querySelector('svg')?.remove();
+            if(style==='pin')return;
+            const ns='http://www.w3.org/2000/svg';
+            const mark=document.createElementNS(ns,'svg');
+            mark.setAttribute('viewBox','0 0 1080 800');
+            mark.setAttribute('aria-hidden','true');
+            const stroke=document.createElementNS(ns,style==='pin-hand'?'path':'circle');
+            if(style==='pin-hand'){
+              stroke.setAttribute('d','M628 246 C564 220 471 256 414 304 C350 357 329 453 376 505 C426 560 544 557 626 519 C711 480 752 410 723 331 C694 247 590 224 501 253 C469 263 439 280 416 300');
+            }else{
+              stroke.setAttribute('cx','540');stroke.setAttribute('cy','400');stroke.setAttribute('r','172');
+            }
+            mark.append(stroke);frame.append(mark);
+          };
+          const studio=location.pathname.endsWith('/studio/article.html');
+          const options=new URLSearchParams(location.search);
+          const variant=studio?options.get('pin'):null;
+          const shown=variant==='A'?'pin-hand':variant==='C'?'pin':mode;
+          draw(shown);
+          fig.append(frame);
+          if(img[1])fig.append(el('figcaption',img[1]));
+          if(studio&&options.get('compare')==='pin'){
+            const choices=el('div',null,'kw-pin-choices');
+            const variants=variant?[['pin-hand','A　手書き風'],['pin','C　丸なし']]:[['pin-hand','手書き風'],['pin-ring','丸'],['pin','丸なし']];
+            for(const [value,label] of variants){
+              const button=el('button',label);
+              button.type='button';
+              button.setAttribute('aria-pressed',String(value===shown));
+              button.onclick=()=>{
+                draw(value);
+                for(const child of choices.children)child.setAttribute('aria-pressed',String(child===button));
+              };
+              choices.append(button);
+            }
+            fig.append(choices);
+          }
+          block(fig);continue;
+        }
+        fig.append(photo);
+        if(mode){
+          fig.className='kw-photo-'+mode;
+          if(img[4])fig.append(el('figcaption',img[4]));
+          if(mode==='wide'&&lastWideFig&&lastWideLine===index-1){
+            let pair=lastWideFig.parentElement;
+            if(!pair||!pair.classList?.contains('kw-photo-pair')){
+              pair=el('div',null,'kw-photo-pair');
+              lastWideFig.before(pair);
+              pair.append(lastWideFig);
+            }
+            pair.append(fig);
+            lastWideFig=fig;
+            lastWideLine=index;
+            p=list=null;
+            continue;
+          }
+          block(fig);
+          if(mode==='wide'){lastWideFig=fig;lastWideLine=index}
+          continue;
+        }
+        if(img[1])fig.append(el('figcaption',img[1]));block(fig);continue;
       }
       const item=s.match(/^([-*]|\d+\.)\s+(.+)/);
       if(item){
@@ -199,7 +284,7 @@
     }
     return result;
   }
-  window.KawaraWriting={render,url,jst,dates};
+  window.KawaraWriting={render,url,jst,dates,videoLine,photoLine};
 })();
 
 (() => {

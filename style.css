@@ -657,3 +657,33 @@ html{--orange:#ff802c}
 .kw-body code{padding:2px 5px}.kw-toc a{display:block;margin-top:.4em}.kw-sub{margin-left:1em}
 .kw-body figure img{width:100%;border-radius:10px;display:block;margin:0}
 .kw-body figcaption{text-align:center;font-size:13px;color:#576582;margin-top:7px}
+.kw-body figure.kw-video{margin:28px auto;width:100%}
+.kw-body .kw-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#101528}
+/* Single-column photo essays. Keep the wide photo-book layout on other posts. */
+.article-page .story:has(.kw-hairpin,.kw-photo-single){--story-width:680px;--story-gutter:clamp(20px,5.4vw,60px)}
+.article-page .story article:has(.kw-hairpin,.kw-photo-single){display:flex;flex-direction:column}
+.article-page .story article:has(.kw-hairpin,.kw-photo-single) .story-cover{order:-2;border-radius:0;margin-bottom:26px}
+.article-page .story article:has(.kw-hairpin,.kw-photo-single) h1{order:-1;font-size:clamp(23px,5.2cqw,32px);line-height:1.45;margin:0 0 14px;text-wrap:pretty}
+.article-page .story-body:has(.kw-hairpin,.kw-photo-single){font-size:clamp(16px,2.6vw,18px);line-height:1.95;letter-spacing:.015em;color:#202327}
+.kw-body:has(.kw-hairpin,.kw-photo-single) figure{margin:1.65em auto 0}
+.kw-body .kw-photo-single img,.kw-body .kw-hairpin img{border-radius:0}
+.kw-hairpin figcaption{margin-top:9px;line-height:1.6;color:#626972;font-size:14px}
+.kw-pin-view{position:relative;overflow:hidden;aspect-ratio:1.6}
+.kw-body .kw-pin-view :is(img,svg){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:126%;max-width:none;height:auto;aspect-ratio:1080/800}
+.kw-pin-view svg{fill:none;stroke:#ec3932;stroke-width:10;stroke-linecap:round;pointer-events:none}
+.kw-pin-choices{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.kw-pin-choices button{padding:8px 15px;font:600 14px/1.5 sans-serif;border:1px solid #d1d7e0;color:#343842;background:#fff;border-radius:24px;cursor:pointer}
+.kw-pin-choices button[aria-pressed=true]{color:#fff;background:#173fed;border-color:#173fed}
+/* Portfolio photo-book modes (opt-in via {portrait} / {wide} outside photo:UUID) */
+.kw-body .kw-photo-portrait{margin:36px auto 0;max-width:520px}
+.kw-body .kw-photo-portrait img,.kw-body .kw-photo-pair img,.kw-body .kw-photo-wide img{border-radius:0;aspect-ratio:auto}
+.kw-body .kw-photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.kw-body .kw-photo-pair > figure{margin:0;width:100%;transform:none}
+.kw-body .kw-photo-pair+.kw-photo-wide{margin-top:36px}
+.article-page{overflow-x:clip}
+.article-page .kw-body > :is(.kw-photo-pair,.kw-photo-wide){width:min(calc(100vw - 2*clamp(20px,3.5vw,56px)),1280px);margin-left:50%;transform:translateX(-50%)}
+@media(max-width:740px){
+  .article-page .kw-body > :is(.kw-photo-pair,.kw-photo-wide){width:100%;margin-left:0;transform:none}
+  .kw-body .kw-photo-pair{grid-template-columns:1fr;gap:14px;margin-top:32px}
+  .kw-body .kw-photo-pair+.kw-photo-wide{margin-top:14px}
+}
