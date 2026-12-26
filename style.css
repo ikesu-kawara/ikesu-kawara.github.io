@@ -552,6 +552,10 @@ html{--orange:#ff802c}
 #feed a.bf-entry,.ar-dialog a.ar-card{text-decoration:none;cursor:pointer}
 #feed [hidden],.story [hidden]{display:none!important}
 .story-body p{white-space:pre-line}
+.story-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.article-page .story-share{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 16px;box-sizing:border-box;color:var(--blue);background:white;border:1px solid #cdd7ff;border-radius:24px;font:700 14px/1.4 "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;text-decoration:none}
+.article-page .story-share:is(:hover,:focus-visible){color:white;background:var(--blue);border-color:var(--blue)}
+.story-share svg{flex:none}
 @view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){
   .mast{view-transition-name:site-header}

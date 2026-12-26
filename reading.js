@@ -289,7 +289,8 @@
 
 (() => {
   const params = new URLSearchParams(location.search);
-  const pageId = location.pathname.match(/\/article-([a-f0-9-]{36})\.html$/)?.[1];
+  const pageId = document.querySelector('meta[name="kawara-id"]')?.content ||
+    location.pathname.match(/\/article-([a-f0-9-]{36})(?:\.html)?$/)?.[1];
   const article = !!pageId || location.pathname.endsWith('/article.html');
   const publicLinks = !!pageId || location.hostname==='ikesu-kawara.github.io';
   const context = new URLSearchParams();
@@ -301,10 +302,14 @@
     if(section!=='blog')q.delete('archive');
     return 'index.html'+(q.size?'?'+q:'')+'#'+section;
   }
+  function publicPath(id){
+    const slug=window.KAWARA_POSTS?.find(post=>post.id===id)?.slug;
+    return slug?encodeURIComponent(slug):'article-'+encodeURIComponent(id)+'.html';
+  }
   function articleLink(id,archive=false){
     const q=new URLSearchParams(context);
     if(archive)q.set('archive','5');
-    if(publicLinks)return 'article-'+encodeURIComponent(id)+'.html'+(q.size?'?'+q:'');
+    if(publicLinks)return publicPath(id)+(q.size?'?'+q:'');
     q.set('id',id);
     return 'article.html?'+q;
   }
@@ -365,10 +370,21 @@
       root.replaceChildren(node('h1','記事が見つかりませんでした。'));
       return;
     }
-    if(publicLinks&&!pageId){
-      // Keep old bookmarks readable and make a copied URL share the right cover.
+    if(publicLinks&&location.protocol!=='file:'){
+      const path=publicPath(post.id);
       params.delete('id');
-      history.replaceState(history.state,'','article-'+encodeURIComponent(post.id)+'.html'+(params.size?'?'+params:'')+location.hash);
+      const target=new URL(path+(params.size?'?'+params:'')+location.hash,location.href);
+      if(location.href!==target.href)history.replaceState(history.state,'',target);
+      const back=document.querySelector('.story-return');
+      const actions=node('div');actions.className='story-actions';
+      const share=node('a');share.className='story-share';
+      const intent=new URL('https://x.com/intent/tweet');
+      intent.searchParams.set('text',post.title);
+      intent.searchParams.set('url','https://ikesu-kawara.github.io/'+path);
+      share.href=intent.href;share.target='_blank';share.rel='noopener noreferrer';
+      share.setAttribute('aria-label','Xでシェア（新しいタブで開く）');
+      share.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.9 2h3.4l-7.5 8.6L23.6 22h-6.9l-5.4-7.1L5.1 22H1.7l8-9.2L1.3 2h7l4.9 6.5L18.9 2Zm-1.2 18h1.9L7.2 3.9h-2L17.7 20Z"/></svg>でシェア';
+      back.before(actions);actions.append(back,share);
     }
     document.title=post.title+' ｜ いけすの瓦';
     const date=node('div','');date.className='story-dates';
