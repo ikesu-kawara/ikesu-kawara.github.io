@@ -410,3 +410,166 @@
   }
   render();
 })();
+
+;
+// Public portfolio analytics. No cookies, identifiers, titles, free text or full URLs.
+(() => {
+  'use strict';
+  if (location.origin !== 'https://ikesu-kawara.github.io' || window.top !== window.self) return;
+  const target = 'https://script.google.com/macros/s/AKfycbyUCPTTkjtelgO9_CwQ8bPiOxOb65qcEn7ysghyEvklT1m2yoXA9vkzE0tjGXa1LEmjvg/exec';
+  const post = document.querySelector('.story-body');
+  const page = document.getElementById('home') ? 'home' : post && location.pathname.slice(1);
+  const validPage = /^(home|avatar|naigen|portfolio|[a-f0-9]{8,32})$/;
+  if (!page || !validPage.test(page)) return;
+  const key = 'kw.visit', excluded = 'kw.exclude', preview = 'kw.preview';
+  const mode = new URL(location.href).searchParams.get('metrics');
+  const browserOff = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
+    window.doNotTrack === '1' || /bot\b|crawler|spider|preview|headless|lighthouse|slurp|facebookexternalhit/i.test(navigator.userAgent);
+  let storageOK = true, tabOff = mode === 'preview', off = mode === 'off';
+  try {
+    if (tabOff) sessionStorage.setItem(preview,'1');
+    if (off) localStorage.setItem(excluded,'1');
+    tabOff = sessionStorage.getItem(preview) === '1';
+    off = localStorage.getItem(excluded) === '1';
+    if (off || tabOff || browserOff) sessionStorage.removeItem(key);
+    if (mode === 'preview' || mode === 'off') {
+      const clean = new URL(location.href);
+      clean.searchParams.delete('metrics');
+      history.replaceState(history.state,'',clean);
+    }
+  } catch { storageOK = false; }
+  function allowed() {
+    if (!storageOK || browserOff || tabOff || off) return false;
+    try { return localStorage.getItem(excluded) !== '1'; } catch { return false; }
+  }
+  function source() {
+    const utm = (new URL(location.href).searchParams.get('utm_source') || '').toLowerCase();
+    if (['x','twitter','t.co'].includes(utm)) return 'x';
+    if (['google','bing','yahoo','duckduckgo'].includes(utm)) return 'search';
+    if (['instagram','facebook','vrchat','youtube','discord','bsky','bluesky'].includes(utm)) return 'social';
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin) return 'unknown';
+      const h = ref.hostname.toLowerCase();
+      if (/(^|\.)(x\.com|twitter\.com|t\.co)$/.test(h)) return 'x';
+      if (/(^|\.)(google\.(?:com|co\.jp|[a-z]{2})|bing\.com|yahoo\.(?:co\.jp|com)|duckduckgo\.com|ecosia\.org)$/.test(h)) return 'search';
+      if (/(^|\.)(instagram\.com|facebook\.com|threads\.(?:net|com)|vrchat\.com|youtube\.com|youtu\.be|discord\.com|bsky\.app|linkedin\.com|tiktok\.com|line\.me)$/.test(h)) return 'social';
+      return 'other';
+    } catch { return 'unknown'; }
+  }
+  function send(k,n,f,visit) {
+    const body = JSON.stringify({v:'kw1',p:page,l:visit.l,s:visit.s,w:visit.w,k,n,f});
+    try {
+      fetch(target,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',
+        keepalive:true,body,headers:{'Content-Type':'text/plain;charset=UTF-8'}}).catch(()=>{});
+    } catch {}
+  }
+  const date = ms => new Date(ms + 32400000).toISOString().slice(0,10);
+  function record(k) {
+    if (!allowed() || document.prerendering) return;
+    try {
+      const now = Date.now();
+      let v;
+      try { v = JSON.parse(sessionStorage.getItem(key)); } catch {}
+      const fresh = !v || !validPage.test(v.l) || !Number.isFinite(v.t) || now < v.t ||
+        now - v.t >= 1800000 || date(now) !== date(v.t);
+      if (fresh) {
+        v = {l:page,s:source(),w:innerWidth < 768 ? 'small' : 'large',watch:false,mail:false};
+      }
+      const flag = k === 'hero' || k === 'work' ? 'watch' : k === 'email' ? 'mail' : '';
+      const first = flag && !v[flag] ? 1 : 0;
+      if (flag) v[flag] = true;
+      v.t = now;
+      sessionStorage.setItem(key, JSON.stringify(v));
+      if (fresh) send('view',1,0,v);
+      if (!fresh || k !== 'view') send(k,0,first,v);
+    } catch {}
+  }
+  function privacy() {
+    const footer = document.querySelector('footer.tail');
+    if (!footer || !window.HTMLDialogElement) return;
+    const el = (tag,text) => {const node=document.createElement(tag);node.textContent=text;return node};
+    const open = el('button','アクセス集計について');
+    open.className = 'kw-privacy-open';
+    const dialog = el('dialog','');
+    dialog.className = 'kw-privacy';
+    dialog.setAttribute('aria-labelledby','kw-privacy-title');
+    const heading = el('h2','アクセス集計について');
+    heading.id = 'kw-privacy-title';
+    const state = el('p',''), toggle = el('button',''), close = el('button','閉じる');
+    state.setAttribute('role','status');
+    toggle.className = 'kw-toggle';
+    function update() {
+      state.textContent = !storageOK ? 'このブラウザでは集計を停止しています。' :
+        browserOff ? 'ブラウザの設定などにより集計を停止しています。' :
+        off ? 'このブラウザは集計の対象外です。' : tabOff ? 'プレビューのためこのタブは集計の対象外です。' :
+        'このブラウザのアクセスは集計の対象です。';
+      toggle.hidden = browserOff || !storageOK || (tabOff && !off);
+      toggle.textContent = off ? '今後の集計を許可する' : 'このブラウザを集計から外す';
+    }
+    open.onclick = () => {update();dialog.showModal()};
+    close.onclick = () => dialog.close();
+    toggle.onclick = () => {
+      try {
+        if (off) localStorage.removeItem(excluded); else localStorage.setItem(excluded,'1');
+        off = !off;
+        sessionStorage.removeItem(key);
+      } catch { storageOK = false; }
+      update();
+    };
+    dialog.append(heading,
+      el('p','サイトを改善するため、ページの種類、訪問元の区分、画面幅の区分、記事末尾の表示やリンクの操作などを Google Apps Script に送り、直近180日分を日別に集計します。'),
+      el('p','集計用の個人IDやCookieは使いません。氏名、IPアドレス、参照元のURLは集計に保存しません。通信時にはGoogleにもIPアドレスなどが伝わります。'),
+      el('p','同じタブでの訪問をまとめるために一時保存を使います。集計を外す設定は、このブラウザに保存します。'),
+      state,toggle,close);
+    footer.append(open);
+    document.body.append(dialog);
+    window.addEventListener('storage',e=>{
+      if (e.key === excluded || e.key === null) {
+        off = e.newValue === '1';
+        try { sessionStorage.removeItem(key); } catch {}
+        update();
+      }
+    });
+    if (mode === 'off') open.click();
+  }
+  let viewed = false, played = false, reached = false, atEnd = false;
+  function visible() {
+    if (document.visibilityState !== 'visible' || document.prerendering) return;
+    if (!viewed) {record('view');viewed = true}
+    if (atEnd && !reached) {record('end');reached = true}
+  }
+  visible();
+  document.addEventListener('visibilitychange',visible);
+  document.addEventListener('prerenderingchange',visible);
+  window.addEventListener('pageshow',e=>{
+    if (e.persisted) {viewed = played = reached = false;visible()}
+  });
+  const links = [
+    ['#home a.watch','hero'],['#work a.movie','work'],['#contact a[href^="mailto:"]','email'],
+    ['#contact a[href^="https://x.com/"]','profile'],['#contact a[href*="youtube.com/"]','youtube'],
+    ['.story-share','share'],['.article-page .mast a[href$="#work"]','toWork'],
+    ['.article-page .mast a[href$="#contact"]','toContact']
+  ];
+  function action(event) {
+    if (!event.isTrusted || (event.type === 'auxclick' && event.button !== 1)) return;
+    const a = event.target.closest('a');
+    const match = a && links.find(([selector])=>a.matches(selector));
+    if (match) record(match[1]);
+  }
+  document.addEventListener('click',action,true);
+  document.addEventListener('auxclick',action,true);
+  if (post) {
+    post.addEventListener('playing',e=>{
+      if (!played && e.target.matches('video') && !e.target.autoplay) {played = true;record('play')}
+    },true);
+    if ('IntersectionObserver' in window) {
+      const end = document.createElement('span');
+      end.className = 'kw-end';
+      end.setAttribute('aria-hidden','true');
+      post.after(end);
+      new IntersectionObserver(entries=>{atEnd = entries[0].isIntersecting;visible()}).observe(end);
+    }
+  }
+  privacy();
+})();
