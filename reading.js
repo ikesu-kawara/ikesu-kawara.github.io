@@ -289,7 +289,9 @@
 
 (() => {
   const params = new URLSearchParams(location.search);
-  const article = location.pathname.endsWith('/article.html');
+  const pageId = location.pathname.match(/\/article-([a-f0-9-]{36})\.html$/)?.[1];
+  const article = !!pageId || location.pathname.endsWith('/article.html');
+  const publicLinks = !!pageId || location.hostname==='ikesu-kawara.github.io';
   const context = new URLSearchParams();
   for(const key of ['archive']) {
     if(params.has(key)) context.set(key,params.get(key));
@@ -302,6 +304,7 @@
   function articleLink(id,archive=false){
     const q=new URLSearchParams(context);
     if(archive)q.set('archive','5');
+    if(publicLinks)return 'article-'+encodeURIComponent(id)+'.html'+(q.size?'?'+q:'');
     q.set('id',id);
     return 'article.html?'+q;
   }
@@ -355,12 +358,17 @@
   function render(){
     const list=Array.isArray(window.KAWARA_POSTS)&&window.KAWARA_POSTS.length?window.KAWARA_POSTS:[];
     const posts=[...list].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
-    const index=posts.findIndex(p=>p.id===params.get('id'));
+    const index=posts.findIndex(p=>p.id===(pageId||params.get('id')));
     const post=posts[index],root=document.querySelector('.story article');
     root.removeAttribute('aria-busy');
     if(!post){
       root.replaceChildren(node('h1','記事が見つかりませんでした。'));
       return;
+    }
+    if(publicLinks&&!pageId){
+      // Keep old bookmarks readable and make a copied URL share the right cover.
+      params.delete('id');
+      history.replaceState(history.state,'','article-'+encodeURIComponent(post.id)+'.html'+(params.size?'?'+params:'')+location.hash);
     }
     document.title=post.title+' ｜ いけすの瓦';
     const date=node('div','');date.className='story-dates';
